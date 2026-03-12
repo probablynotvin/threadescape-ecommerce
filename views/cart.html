@@ -1,0 +1,101 @@
+<!-- ===================== CART PAGE ===================== -->
+
+<div class="shop-header">
+    <div class="container-xl">
+        <h1>Shopping Cart</h1>
+        <p ng-show="cartItems.length > 0">{{ cartItems.length }} item{{ cartItems.length !== 1 ? 's' : '' }} in your cart</p>
+        <p ng-show="cartItems.length === 0">Your cart is waiting to be filled</p>
+    </div>
+</div>
+
+<div class="container-xl" style="padding:36px 12px;">
+
+    <!-- Loading -->
+    <div class="text-center py-5" ng-show="loading">
+        <div class="spinner" style="margin:0 auto;"></div>
+    </div>
+
+    <!-- Empty Cart -->
+    <div class="empty-state" ng-show="!loading && cartItems.length === 0">
+        <div class="empty-state-icon">🛍️</div>
+        <h3>Your cart is empty</h3>
+        <p>Looks like you haven't added anything yet. Let's change that.</p>
+        <a href="#/shop"><button class="btn-primary-te mt-4">Start Shopping</button></a>
+    </div>
+
+    <!-- Cart Content -->
+    <div class="row g-4" ng-show="!loading && cartItems.length > 0">
+        <!-- Cart Items -->
+        <div class="col-lg-8">
+            <div class="cart-item" ng-repeat="item in cartItems">
+                <img class="cart-item-img" ng-src="{{ item.image }}" alt="{{ item.name }}" onerror="this.src='https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?w=200'">
+                <div class="cart-item-details">
+                    <a href="#/product/{{ item.product_id }}">
+                        <div class="cart-item-name">{{ item.name }}</div>
+                    </a>
+                    <div class="cart-item-meta">
+                        <span ng-show="item.size">Size: <strong>{{ item.size }}</strong> &nbsp;·&nbsp;</span>
+                        <span ng-show="item.color">Color: <strong>{{ item.color }}</strong></span>
+                    </div>
+                    <div class="cart-item-price">{{ item.effective_price | currency_ph }}</div>
+                </div>
+                <div class="d-flex flex-column align-items-end gap-3">
+                    <!-- Quantity Controls -->
+                    <div class="qty-input" style="width:fit-content;">
+                        <button class="qty-btn" ng-click="updateQty(item, -1)">−</button>
+                        <span class="qty-num" style="display:flex;align-items:center;justify-content:center;">{{ item.quantity }}</span>
+                        <button class="qty-btn" ng-click="updateQty(item, 1)">+</button>
+                    </div>
+                    <div style="font-weight:700;color:var(--primary);">{{ item.line_total | currency_ph }}</div>
+                    <button class="cart-remove" ng-click="removeItem(item)" title="Remove">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mt-2">
+                <a href="#/shop"><button class="btn-secondary-te"><i class="bi bi-arrow-left me-2"></i>Continue Shopping</button></a>
+            </div>
+        </div>
+
+        <!-- Cart Summary -->
+        <div class="col-lg-4">
+            <div class="cart-summary">
+                <div class="cart-summary-title">Order Summary</div>
+                <div class="summary-row">
+                    <span style="color:var(--text-light);">Subtotal ({{ cartItems.length }} items)</span>
+                    <span style="font-weight:600;">{{ subtotal | currency_ph }}</span>
+                </div>
+                <div class="summary-row">
+                    <span style="color:var(--text-light);">Shipping</span>
+                    <span style="font-weight:600;">{{ shipping | currency_ph }}</span>
+                </div>
+                <div class="summary-row">
+                    <span style="color:var(--text-light);">Discount</span>
+                    <span style="color:var(--success);font-weight:600;">—</span>
+                </div>
+                <div class="summary-row summary-total">
+                    <span>Total</span>
+                    <span style="font-size:1.2rem;">{{ getTotal() | currency_ph }}</span>
+                </div>
+                <a href="#/checkout">
+                    <button class="btn-primary-te w-100 mt-4" style="justify-content:center;padding:15px;">
+                        Proceed to Checkout <i class="bi bi-arrow-right ms-2"></i>
+                    </button>
+                </a>
+                <!-- Trust badges -->
+                <div class="d-flex justify-content-center gap-3 mt-4">
+                    <span style="font-size:0.72rem;color:var(--text-muted);text-align:center;">
+                        <i class="bi bi-shield-lock-fill" style="color:var(--primary);"></i><br>Secure
+                    </span>
+                    <span style="font-size:0.72rem;color:var(--text-muted);text-align:center;">
+                        <i class="bi bi-credit-card-fill" style="color:var(--primary);"></i><br>Safe Pay
+                    </span>
+                    <span style="font-size:0.72rem;color:var(--text-muted);text-align:center;">
+                        <i class="bi bi-arrow-repeat" style="color:var(--primary);"></i><br>Returns
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

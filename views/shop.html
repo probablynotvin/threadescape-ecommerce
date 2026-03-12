@@ -1,0 +1,152 @@
+<!-- ===================== SHOP PAGE ===================== -->
+
+<!-- Shop Header -->
+<div class="shop-header">
+    <div class="container-xl">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb" style="margin-bottom:8px;">
+                <li class="breadcrumb-item">
+                    <a href="#/" style="color:rgba(255,255,255,0.6);">Home</a>
+                </li>
+                <li class="breadcrumb-item active" style="color:white;">Shop</li>
+            </ol>
+        </nav>
+        <h1>{{ activeCategory === 'all' ? 'All Products' : (activeCategory | uppercase) }}</h1>
+        <p>{{ products.length }} item{{ products.length !== 1 ? 's' : '' }} available</p>
+    </div>
+</div>
+
+<div class="container-xl" style="padding:36px 12px;">
+    <div class="row g-4">
+
+        <!-- ---- SIDEBAR FILTERS ---- -->
+        <div class="col-lg-3 col-md-4">
+            <div class="filter-sidebar">
+
+                <!-- Search -->
+                <div style="margin-bottom:20px;">
+                    <div class="filter-title">Search</div>
+                    <div style="position:relative;">
+                        <input type="text"
+                            class="form-control-te w-100"
+                            placeholder="Search products..."
+                            ng-model="searchQuery"
+                            ng-change="loadProducts()"
+                            style="padding-right:36px;">
+                        <i class="bi bi-search"
+                        style="position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:0.85rem;pointer-events:none;"></i>
+                    </div>
+                </div>
+
+                <!-- Category Filter -->
+                <div style="margin-bottom:20px;">
+                    <div class="filter-title">Category</div>
+                    <div class="filter-item"
+                        ng-class="{'active': activeCategory === 'all'}"
+                        ng-click="filterByCategory('all')"
+                        style="cursor:pointer;">
+                        <i class="bi bi-grid-3x3-gap"></i> All Products
+                        <span class="filter-item-count">{{ products.length }}</span>
+                    </div>
+                    <div class="filter-item"
+                        ng-repeat="cat in categories"
+                        ng-class="{'active': activeCategory === cat.slug}"
+                        ng-click="filterByCategory(cat.slug)"
+                        style="cursor:pointer;">
+                    <i class="bi bi-tag"></i> {{ cat.name }}
+                        <span class="filter-item-count">{{ cat.product_count }}</span>
+                    </div>
+                </div>
+
+                <!-- Sort -->
+                <div>
+                    <div class="filter-title">Sort By</div>
+                    <select class="form-control-te w-100"
+                            ng-model="sortBy"
+                            ng-change="loadProducts()">
+                        <option value="newest">Newest First</option>
+                        <option value="price_asc">Price: Low to High</option>
+                        <option value="price_desc">Price: High to Low</option>
+                        <option value="name_asc">Name: A–Z</option>
+                    </select>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ---- PRODUCT GRID ---- -->
+        <div class="col-lg-9 col-md-8">
+
+            <!-- Loading State -->
+            <div class="text-center py-5" ng-show="loading">
+                <div class="spinner" style="margin:0 auto;"></div>
+                <p style="margin-top:16px;color:var(--text-muted);">Loading products...</p>
+            </div>
+
+            <!-- Empty State -->
+            <div class="empty-state" ng-show="!loading && products.length === 0">
+                <div class="empty-state-icon">🔍</div>
+                <h3>No products found</h3>
+                <p>Try adjusting your search or filters.</p>
+                <button class="btn-ghost-te mt-3" ng-click="filterByCategory('all')">Clear Filters</button>
+            </div>
+
+            <!-- Products Grid -->
+            <div class="row g-3" ng-show="!loading && products.length > 0">
+                <div class="col-6 col-md-4" ng-repeat="product in products track by product.id">
+                    <div class="product-card">
+
+                        <!-- Product Image -->
+                        <div class="product-img-wrap"
+                            ng-click="goToProduct(product.id)"
+                            style="cursor:pointer;">
+                            <img ng-src="{{ product.image }}"
+                                alt="{{ product.name }}"
+                                style="height:240px;object-fit:cover;"
+                                onerror="this.src='https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?w=400'">
+                            <span class="product-badge sale"
+                                ng-show="product.sale_price">SALE</span>
+                            <span class="product-badge trending"
+                                ng-show="product.is_trending && !product.sale_price">TRENDING</span>
+
+                            <!-- Hover Actions — stop propagation so image click still works -->
+                            <div class="product-actions" ng-click="$event.stopPropagation()">
+                                <button class="btn-ghost-te w-100"
+                                        style="flex:1;background:white;color:var(--primary);"
+                                        ng-click="goToProduct(product.id)">
+                                    View
+                                </button>
+                                <button class="btn-primary-te btn-sm-te"
+                                        ng-click="quickAddToCart(product)"
+                                        title="Quick add to cart">
+                                    <i class="bi bi-bag-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Product Info -->
+                        <div class="product-body" ng-click="goToProduct(product.id)" style="cursor:pointer;">
+                            <div class="product-cat">{{ product.category_name }}</div>
+                            <div class="product-name">{{ product.name }}</div>
+                            <div class="product-price">
+                                <span class="price-current">
+                                    {{ (product.sale_price || product.price) | currency_ph }}
+                                </span>
+                                <span class="price-original"
+                                    ng-show="product.sale_price">
+                                    {{ product.price | currency_ph }}
+                                </span>
+                                <span class="price-discount"
+                                    ng-show="product.sale_price">
+                                    {{ product.price | discount_pct:product.sale_price }}
+                                </span>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

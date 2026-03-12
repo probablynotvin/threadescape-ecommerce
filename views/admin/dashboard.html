@@ -1,0 +1,101 @@
+<!-- ===================== ADMIN DASHBOARD ===================== -->
+
+<div class="d-flex" style="min-height:100vh;">
+    <!-- Sidebar -->
+    <div class="admin-sidebar">
+        <div class="admin-logo">Thread<span>Escape</span></div>
+        <a href="#/admin"><div class="admin-nav-item active"><i class="bi bi-grid-1x2-fill"></i> Dashboard</div></a>
+        <a href="#/admin/products"><div class="admin-nav-item"><i class="bi bi-box-seam"></i> Products</div></a>
+        <a href="#/admin/orders"><div class="admin-nav-item"><i class="bi bi-bag-check"></i> Orders</div></a>
+        <div style="border-top:1px solid rgba(255,255,255,0.08);margin:12px 0;"></div>
+        <a href="#/"><div class="admin-nav-item"><i class="bi bi-shop"></i> View Store</div></a>
+        <div class="admin-nav-item" ng-click="logout()"><i class="bi bi-box-arrow-right"></i> Logout</div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="admin-main">
+        <div class="admin-page-title">Dashboard</div>
+
+        <!-- Stat Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-3">
+                <div class="admin-stat-card">
+                    <div class="admin-stat-icon" style="background:rgba(139,58,58,0.1);">📦</div>
+                    <div>
+                        <div class="admin-stat-num">{{ stats.products }}</div>
+                        <div class="admin-stat-label">Total Products</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="admin-stat-card">
+                    <div class="admin-stat-icon" style="background:rgba(90,138,106,0.1);">🛒</div>
+                    <div>
+                        <div class="admin-stat-num">{{ stats.orders }}</div>
+                        <div class="admin-stat-label">Total Orders</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="admin-stat-card">
+                    <div class="admin-stat-icon" style="background:rgba(196,147,74,0.1);">💰</div>
+                    <div>
+                        <div class="admin-stat-num" style="font-size:1.3rem;">{{ stats.revenue | currency_ph }}</div>
+                        <div class="admin-stat-label">Total Revenue</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="admin-stat-card">
+                    <div class="admin-stat-icon" style="background:rgba(74,130,196,0.1);">👥</div>
+                    <div>
+                        <div class="admin-stat-num">—</div>
+                        <div class="admin-stat-label">Customers</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Orders -->
+        <div class="admin-table">
+            <div style="padding:16px 20px;border-bottom:1px solid var(--border);font-weight:700;font-size:0.95rem;">
+                Recent Orders
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Customer</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="order in recentOrders">
+                        <td><strong>#{{ order.id }}</strong></td>
+                        <td>{{ order.customer_name || order.shipping_name }}</td>
+                        <td style="color:var(--primary);font-weight:700;">{{ order.total_amount | currency_ph }}</td>
+                        <td>
+                            <span class="badge-status" ng-class="{
+                                'badge-pending': order.status === 'pending',
+                                'badge-processing': order.status === 'processing',
+                                'badge-shipped': order.status === 'shipped',
+                                'badge-delivered': order.status === 'delivered',
+                                'badge-cancelled': order.status === 'cancelled'
+                            }">{{ order.status }}</span>
+                        </td>
+                        <td style="color:var(--text-muted);">{{ order.created_at }}</td>
+                    </tr>
+                    <tr ng-show="recentOrders.length === 0">
+                        <td colspan="5" style="text-align:center;color:var(--text-muted);padding:28px;">No orders yet</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="mt-3">
+            <a href="#/admin/orders"><button class="btn-secondary-te btn-sm-te">View All Orders</button></a>
+        </div>
+    </div>
+</div>

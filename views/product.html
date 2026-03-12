@@ -1,0 +1,130 @@
+<!-- ===================== PRODUCT DETAILS PAGE ===================== -->
+
+<!-- Loading -->
+<div class="text-center py-5" ng-show="loading">
+    <div class="spinner" style="margin:0 auto;"></div>
+</div>
+
+<!-- Product Detail -->
+<div class="container-xl" style="padding:40px 12px;" ng-show="!loading && product">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" style="margin-bottom:28px;">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="#/" style="color:var(--text-muted);">Home</a></li>
+            <li class="breadcrumb-item"><a href="#/shop" style="color:var(--text-muted);">Shop</a></li>
+            <li class="breadcrumb-item"><a href="#/shop/{{ product.category_slug }}" style="color:var(--text-muted);">{{ product.category_name }}</a></li>
+            <li class="breadcrumb-item active">{{ product.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row g-5">
+        <!-- Product Image -->
+        <div class="col-md-6">
+            <div class="product-detail-img">
+                <img ng-src="{{ product.image }}" alt="{{ product.name }}" onerror="this.src='https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?w=600'">
+            </div>
+            <!-- Badges -->
+            <div class="d-flex gap-2 mt-3 flex-wrap">
+                <span style="background:rgba(90,138,106,0.12);color:var(--success);font-size:0.78rem;font-weight:700;padding:4px 12px;border-radius:20px;" ng-show="product.stock > 0">
+                    <i class="bi bi-check-circle me-1"></i> In Stock ({{ product.stock }} left)
+                </span>
+                <span style="background:rgba(192,74,74,0.12);color:var(--danger);font-size:0.78rem;font-weight:700;padding:4px 12px;border-radius:20px;" ng-show="product.stock === 0">
+                    Out of Stock
+                </span>
+                <span class="product-badge trending" style="position:static;" ng-show="product.is_trending">🔥 Trending</span>
+                <span class="product-badge" style="position:static;" ng-show="product.is_featured">⭐ Featured</span>
+            </div>
+        </div>
+
+        <!-- Product Info -->
+        <div class="col-md-6">
+            <div class="product-detail-category">{{ product.category_name }}</div>
+            <h1 class="product-detail-name">{{ product.name }}</h1>
+
+            <!-- Price -->
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <div class="product-detail-price">{{ effectivePrice(product) | currency_ph }}</div>
+                <div ng-show="product.sale_price">
+                    <span class="price-original" style="font-size:1.1rem;">{{ product.price | currency_ph }}</span>
+                    <span class="price-discount ms-2" style="font-size:0.85rem;">{{ product.price | discount_pct:product.sale_price }}</span>
+                </div>
+            </div>
+
+            <!-- Description -->
+            <p style="color:var(--text-light);line-height:1.8;margin-bottom:24px;">{{ product.description }}</p>
+
+            <div class="divider"></div>
+
+            <!-- Size Selection -->
+            <div class="mb-4" ng-show="product.sizes && product.sizes.length">
+                <div style="font-weight:600;font-size:0.9rem;margin-bottom:8px;">
+                    Size <span style="color:var(--text-muted);font-weight:400;">(Selected: {{ selectedSize || 'None' }})</span>
+                </div>
+                <div class="size-grid">
+                    <button class="size-btn" ng-repeat="size in product.sizes"
+                        ng-class="{'active': selectedSize === size}"
+                        ng-click="selectSize(size)">{{ size }}</button>
+                </div>
+            </div>
+
+            <!-- Color Selection -->
+            <div class="mb-4" ng-show="product.colors && product.colors.length">
+                <div style="font-weight:600;font-size:0.9rem;margin-bottom:8px;">
+                    Color <span style="color:var(--text-muted);font-weight:400;">({{ selectedColor || 'None' }})</span>
+                </div>
+                <div class="d-flex flex-wrap gap-2 align-items-center mt-2">
+                    <div ng-repeat="color in product.colors" class="d-flex flex-column align-items-center gap-1" ng-click="selectColor(color)" style="cursor:pointer;">
+                        <div class="color-swatch" ng-class="{'active': selectedColor === color}" ng-style="getColorStyle(color)" title="{{ color }}"
+                            style="border: 1.5px solid rgba(0,0,0,0.1);">
+                        </div>
+                        <span style="font-size:0.68rem;color:var(--text-muted);">{{ color.split('/')[0] }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quantity -->
+            <div class="mb-4">
+                <div style="font-weight:600;font-size:0.9rem;margin-bottom:8px;">Quantity</div>
+                <div class="qty-input">
+                    <button class="qty-btn" ng-click="decrementQty()">−</button>
+                    <input type="number" class="qty-num" ng-model="quantity" min="1" max="10" readonly>
+                    <button class="qty-btn" ng-click="incrementQty()">+</button>
+                </div>
+            </div>
+
+            <!-- Add to Cart -->
+            <div class="d-flex gap-3 flex-wrap">
+                <button class="btn-primary-te" style="flex:1;justify-content:center;padding:14px;" ng-click="addToCart()" ng-disabled="product.stock === 0">
+                    <i class="bi bi-bag-plus-fill"></i>
+                    {{ product.stock > 0 ? 'Add to Cart' : 'Out of Stock' }}
+                </button>
+                <a href="#/shop/{{ product.category_slug }}">
+                    <button class="btn-secondary-te" style="padding:14px 20px;">
+                        <i class="bi bi-arrow-left"></i> Back
+                    </button>
+                </a>
+            </div>
+
+            <!-- Trust Badges -->
+            <div class="d-flex flex-wrap gap-3 mt-4" style="padding-top:16px;border-top:1px solid var(--border);">
+                <span style="font-size:0.78rem;color:var(--text-muted);display:flex;align-items:center;gap:5px;">
+                    <i class="bi bi-shield-check" style="color:var(--success);"></i> Secure Checkout
+                </span>
+                <span style="font-size:0.78rem;color:var(--text-muted);display:flex;align-items:center;gap:5px;">
+                    <i class="bi bi-truck" style="color:var(--primary);"></i> Fast Delivery
+                </span>
+                <span style="font-size:0.78rem;color:var(--text-muted);display:flex;align-items:center;gap:5px;">
+                    <i class="bi bi-arrow-repeat" style="color:var(--warning);"></i> 30-Day Returns
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Not Found -->
+<div class="empty-state" ng-show="!loading && !product">
+    <div class="empty-state-icon">😕</div>
+    <h3>Product not found</h3>
+    <p>This product may have been removed or is unavailable.</p>
+    <a href="#/shop"><button class="btn-primary-te mt-3">Back to Shop</button></a>
+</div>

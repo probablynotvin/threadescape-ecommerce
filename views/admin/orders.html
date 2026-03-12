@@ -1,0 +1,71 @@
+<!-- ===================== ADMIN - ORDERS ===================== -->
+
+<div class="d-flex" style="min-height:100vh;">
+    <!-- Sidebar -->
+    <div class="admin-sidebar">
+        <div class="admin-logo">Thread<span>Escape</span></div>
+        <a href="#/admin"><div class="admin-nav-item"><i class="bi bi-grid-1x2-fill"></i> Dashboard</div></a>
+        <a href="#/admin/products"><div class="admin-nav-item"><i class="bi bi-box-seam"></i> Products</div></a>
+        <a href="#/admin/orders"><div class="admin-nav-item active"><i class="bi bi-bag-check"></i> Orders</div></a>
+        <div style="border-top:1px solid rgba(255,255,255,0.08);margin:12px 0;"></div>
+        <a href="#/"><div class="admin-nav-item"><i class="bi bi-shop"></i> View Store</div></a>
+        <div class="admin-nav-item" ng-click="logout()"><i class="bi bi-box-arrow-right"></i> Logout</div>
+    </div>
+
+    <!-- Main -->
+    <div class="admin-main">
+        <div class="admin-page-title">Orders</div>
+
+        <div class="text-center py-5" ng-show="loading">
+            <div class="spinner" style="margin:0 auto;"></div>
+        </div>
+
+        <div class="admin-table" ng-show="!loading">
+            <div style="padding:16px 20px;border-bottom:1px solid var(--border);">
+                <strong>{{ orders.length }}</strong> total orders
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Customer</th>
+                        <th>Location</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th>Update</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="order in orders">
+                        <td><strong>#{{ order.id }}</strong></td>
+                        <td>
+                            <div style="font-weight:600;">{{ order.customer_name }}</div>
+                            <div style="font-size:0.75rem;color:var(--text-muted);">{{ order.customer_email }}</div>
+                        </td>
+                        <td style="font-size:0.85rem;color:var(--text-muted);">{{ order.shipping_city }}, {{ order.shipping_state }}</td>
+                        <td style="font-weight:700;color:var(--primary);">{{ order.total_amount | currency_ph }}</td>
+                        <td>
+                            <span class="badge-status" ng-class="{
+                                'badge-pending': order.status === 'pending',
+                                'badge-processing': order.status === 'processing',
+                                'badge-shipped': order.status === 'shipped',
+                                'badge-delivered': order.status === 'delivered',
+                                'badge-cancelled': order.status === 'cancelled'
+                            }">{{ order.status }}</span>
+                        </td>
+                        <td style="font-size:0.82rem;color:var(--text-muted);">{{ order.created_at }}</td>
+                        <td>
+                            <select class="form-control-te" style="padding:6px 10px;font-size:0.8rem;" ng-model="order.status" ng-change="updateStatus(order)">
+                                <option ng-repeat="s in statuses" value="{{ s }}">{{ s | uppercase }}</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr ng-show="orders.length === 0">
+                        <td colspan="7" style="text-align:center;color:var(--text-muted);padding:32px;">No orders found</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

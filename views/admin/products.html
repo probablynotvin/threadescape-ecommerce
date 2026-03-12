@@ -1,0 +1,142 @@
+<!-- ===================== ADMIN - PRODUCTS ===================== -->
+
+<div class="d-flex" style="min-height:100vh;">
+    <!-- Sidebar -->
+    <div class="admin-sidebar">
+        <div class="admin-logo">Thread<span>Escape</span></div>
+        <a href="#/admin"><div class="admin-nav-item"><i class="bi bi-grid-1x2-fill"></i> Dashboard</div></a>
+        <a href="#/admin/products"><div class="admin-nav-item active"><i class="bi bi-box-seam"></i> Products</div></a>
+        <a href="#/admin/orders"><div class="admin-nav-item"><i class="bi bi-bag-check"></i> Orders</div></a>
+        <div style="border-top:1px solid rgba(255,255,255,0.08);margin:12px 0;"></div>
+        <a href="#/"><div class="admin-nav-item"><i class="bi bi-shop"></i> View Store</div></a>
+        <div class="admin-nav-item" ng-click="logout()"><i class="bi bi-box-arrow-right"></i> Logout</div>
+    </div>
+
+    <!-- Main -->
+    <div class="admin-main">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div class="admin-page-title mb-0">Products</div>
+            <button class="btn-primary-te" ng-click="openCreate()" ng-hide="showForm">
+                <i class="bi bi-plus-lg"></i> Add Product
+            </button>
+        </div>
+
+        <!-- Product Form -->
+        <div class="checkout-section mb-4" ng-show="showForm">
+            <div class="checkout-section-title">
+                <span class="step-num">{{ editMode ? '✏️' : '+' }}</span>
+                {{ editMode ? 'Edit Product' : 'Add New Product' }}
+                <button class="btn-close ms-auto" ng-click="cancelForm()"></button>
+            </div>
+            <div class="row g-3">
+                <div class="col-md-8">
+                    <label class="form-label-te">Product Name *</label>
+                    <input type="text" class="form-control-te w-100" ng-model="form.name" placeholder="e.g. Classic White Tee">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label-te">Category *</label>
+                    <select class="form-control-te w-100" ng-model="form.category_id">
+                        <option ng-repeat="cat in categories" value="{{ cat.id }}">{{ cat.name }}</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label-te">Price (₱) *</label>
+                    <input type="number" class="form-control-te w-100" ng-model="form.price" placeholder="0.00" step="0.01">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label-te">Sale Price (₱)</label>
+                    <input type="number" class="form-control-te w-100" ng-model="form.sale_price" placeholder="Optional" step="0.01">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label-te">Stock</label>
+                    <input type="number" class="form-control-te w-100" ng-model="form.stock" placeholder="0">
+                </div>
+                <div class="col-12">
+                    <label class="form-label-te">Description</label>
+                    <textarea class="form-control-te w-100" ng-model="form.description" rows="3" placeholder="Product description..."></textarea>
+                </div>
+                <div class="col-12">
+                    <label class="form-label-te">Image URL</label>
+                    <input type="text" class="form-control-te w-100" ng-model="form.image" placeholder="https://...">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label-te">Sizes (comma-separated)</label>
+                    <input type="text" class="form-control-te w-100" ng-model="sizesInput" ng-change="parseSizes()" placeholder="XS, S, M, L, XL">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label-te">Colors (comma-separated)</label>
+                    <input type="text" class="form-control-te w-100" ng-model="colorsInput" ng-change="parseColors()" placeholder="Black, White, Red">
+                </div>
+                <div class="col-md-6">
+                    <div style="display:flex;align-items:center;gap:10px;margin-top:6px;">
+                        <input type="checkbox" id="featured" ng-model="form.is_featured" ng-true-value="1" ng-false-value="0">
+                        <label for="featured" class="form-label-te mb-0">Featured Product</label>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div style="display:flex;align-items:center;gap:10px;margin-top:6px;">
+                        <input type="checkbox" id="trending" ng-model="form.is_trending" ng-true-value="1" ng-false-value="0">
+                        <label for="trending" class="form-label-te mb-0">Trending</label>
+                    </div>
+                </div>
+                <div class="col-12 d-flex gap-3">
+                    <button class="btn-primary-te" ng-click="saveProduct()">
+                        <i class="bi bi-check-lg me-1"></i>{{ editMode ? 'Update Product' : 'Create Product' }}
+                    </button>
+                    <button class="btn-secondary-te" ng-click="cancelForm()">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products Table -->
+        <div class="admin-table">
+            <div style="padding:16px 20px;border-bottom:1px solid var(--border);">
+                <strong>{{ products.length }}</strong> total products
+            </div>
+            <div class="text-center py-4" ng-show="loading"><div class="spinner" style="margin:0 auto;"></div></div>
+            <table ng-show="!loading">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Stock</th>
+                        <th>Tags</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="p in products">
+                        <td>
+                            <div style="display:flex;align-items:center;gap:10px;">
+                                <img ng-src="{{ p.image }}" style="width:44px;height:44px;object-fit:cover;border-radius:var(--radius-sm);" onerror="this.src='https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?w=80'">
+                                <div>
+                                    <div style="font-weight:600;">{{ p.name }}</div>
+                                    <div style="font-size:0.75rem;color:var(--text-muted);">#{{ p.id }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>{{ p.category_name }}</td>
+                        <td>
+                            <div style="font-weight:700;color:var(--primary);">{{ (p.sale_price || p.price) | currency_ph }}</div>
+                            <div style="font-size:0.75rem;text-decoration:line-through;color:var(--text-muted);" ng-show="p.sale_price">{{ p.price | currency_ph }}</div>
+                        </td>
+                        <td>
+                            <span style="font-weight:600;" ng-style="{'color': p.stock > 5 ? 'var(--success)' : 'var(--danger)'}">{{ p.stock }}</span>
+                        </td>
+                        <td>
+                            <span style="font-size:0.7rem;background:rgba(139,58,58,0.1);color:var(--primary);padding:2px 8px;border-radius:10px;margin-right:4px;" ng-show="p.is_featured">Featured</span>
+                            <span style="font-size:0.7rem;background:rgba(196,147,74,0.1);color:var(--warning);padding:2px 8px;border-radius:10px;" ng-show="p.is_trending">Trending</span>
+                        </td>
+                        <td>
+                            <div style="display:flex;gap:6px;">
+                                <button class="btn-ghost-te btn-sm-te" ng-click="openEdit(p)"><i class="bi bi-pencil"></i></button>
+                                <button class="btn-sm-te" style="background:rgba(192,74,74,0.1);color:var(--danger);border:none;padding:8px 14px;border-radius:var(--radius-sm);cursor:pointer;font-weight:600;font-size:0.82rem;" ng-click="deleteProduct(p)"><i class="bi bi-trash"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

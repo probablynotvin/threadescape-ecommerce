@@ -1,0 +1,79 @@
+<!-- ===================== AUTH PAGE (LOGIN / REGISTER) ===================== -->
+
+<div style="background:var(--bg);min-height:calc(100vh - 68px);padding:60px 12px;display:flex;align-items:center;">
+    <div class="container" style="max-width:440px;">
+        <div class="auth-card">
+            <!-- Logo -->
+            <div class="auth-logo">Thread<span>Escape</span></div>
+            <div class="auth-subtitle">
+                <span ng-show="isLogin">Welcome back. Sign in to your account.</span>
+                <span ng-hide="isLogin">Create your account and start escaping.</span>
+            </div>
+
+            <!-- Toggle Tabs -->
+            <div style="display:flex;border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:4px;margin-bottom:24px;gap:4px;">
+                <button type="button"
+                    style="flex:1;padding:9px;border:none;border-radius:7px;font-weight:600;font-size:0.88rem;cursor:pointer;transition:all 0.2s;"
+                    ng-style="isLogin ? {'background':'var(--primary)','color':'white'} : {'background':'transparent','color':'var(--text-muted)'}"
+                    ng-click="isLogin=true;errors={}">Sign In</button>
+                <button type="button"
+                    style="flex:1;padding:9px;border:none;border-radius:7px;font-weight:600;font-size:0.88rem;cursor:pointer;transition:all 0.2s;"
+                    ng-style="!isLogin ? {'background':'var(--primary)','color':'white'} : {'background':'transparent','color':'var(--text-muted)'}"
+                    ng-click="isLogin=false;errors={}">Create Account</button>
+            </div>
+
+            <!-- Error Alert -->
+            <div ng-show="errors.general" style="background:rgba(192,74,74,0.1);color:var(--danger);padding:12px 16px;border-radius:var(--radius-sm);margin-bottom:16px;font-size:0.88rem;border-left:3px solid var(--danger);">
+                <i class="bi bi-exclamation-circle me-2"></i>{{ errors.general }}
+            </div>
+
+            <form ng-submit="submit()">
+                <!-- Name (Register only) -->
+                <div class="mb-3" ng-hide="isLogin">
+                    <label class="form-label-te">Full Name *</label>
+                    <input type="text" class="form-control-te w-100" ng-model="form.name" placeholder="Your full name" ng-required="!isLogin">
+                    <div ng-show="errors.name" style="font-size:0.78rem;color:var(--danger);margin-top:4px;">{{ errors.name }}</div>
+                </div>
+
+                <!-- Phone (Register only) -->
+                <div class="mb-3" ng-hide="isLogin">
+                    <label class="form-label-te">Phone (Optional)</label>
+                    <input type="tel" class="form-control-te w-100" ng-model="form.phone" placeholder="+63 912 345 6789">
+                </div>
+
+                <!-- Email -->
+                <div class="mb-3">
+                    <label class="form-label-te">Email Address *</label>
+                    <input type="email" class="form-control-te w-100" ng-model="form.email" placeholder="you@email.com" required>
+                </div>
+
+                <!-- Password -->
+                <div class="mb-4">
+                    <label class="form-label-te">Password *</label>
+                    <input type="password" class="form-control-te w-100" ng-model="form.password" placeholder="Min. 6 characters" required>
+                </div>
+
+                <!-- Submit -->
+                <button type="submit" class="btn-primary-te w-100" style="justify-content:center;padding:14px;font-size:0.95rem;" ng-disabled="loading">
+                    <span ng-hide="loading">
+                        <span ng-show="isLogin"><i class="bi bi-box-arrow-in-right me-2"></i>Sign In</span>
+                        <span ng-hide="isLogin"><i class="bi bi-person-plus-fill me-2"></i>Create Account</span>
+                    </span>
+                    <span ng-show="loading">Loading...</span>
+                </button>
+            </form>
+
+            <div style="text-align:center;margin-top:20px;font-size:0.85rem;color:var(--text-muted);">
+                <span ng-show="isLogin">Don't have an account? <a ng-click="toggleMode()" style="color:var(--primary);font-weight:600;cursor:pointer;">Sign up</a></span>
+                <span ng-hide="isLogin">Already have an account? <a ng-click="toggleMode()" style="color:var(--primary);font-weight:600;cursor:pointer;">Sign in</a></span>
+            </div>
+
+            <div class="auth-divider">or</div>
+
+            <div style="background:rgba(139,58,58,0.06);border-radius:var(--radius-sm);padding:12px 16px;font-size:0.8rem;color:var(--text-muted);text-align:center;">
+                <i class="bi bi-info-circle me-1"></i>
+                Demo admin: <strong>admin@threadescape.com</strong> / <strong>password</strong>
+            </div>
+        </div>
+    </div>
+</div>

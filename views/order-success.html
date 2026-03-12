@@ -1,0 +1,41 @@
+<!-- ===================== ORDER SUCCESS PAGE ===================== -->
+
+<div class="container" style="padding:60px 12px;max-width:640px;margin:0 auto;">
+    <div class="checkout-section text-center">
+        <div class="success-icon" style="width:80px;height:80px;background:rgba(90,138,106,0.1);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:2.5rem;">
+            ✅
+        </div>
+        <h2 style="font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;margin-bottom:8px;">Order Confirmed!</h2>
+        <p style="color:var(--text-muted);font-size:0.95rem;margin-bottom:4px;">Thank you for your purchase.</p>
+        <p style="color:var(--primary);font-weight:700;font-size:1rem;">Order #{{ orderId }}</p>
+
+        <div ng-show="order" style="background:var(--bg);border-radius:var(--radius-sm);padding:20px;margin:24px 0;text-align:left;">
+            <div class="summary-row" style="margin-bottom:8px;">
+                <span style="color:var(--text-muted);">Shipping to</span>
+                <span style="font-weight:600;">{{ order.shipping_name }}</span>
+            </div>
+            <div class="summary-row" style="margin-bottom:8px;">
+                <span style="color:var(--text-muted);">Email</span>
+                <span>{{ order.shipping_email }}</span>
+            </div>
+            <div class="summary-row" style="margin-bottom:8px;">
+                <span style="color:var(--text-muted);">Status</span>
+                <span class="badge-status badge-pending">{{ order.status }}</span>
+            </div>
+            <div class="summary-row summary-total">
+                <span>Total Paid</span>
+                <span>{{ order.total_amount | currency_ph }}</span>
+            </div>
+        </div>
+
+        <div style="background:rgba(139,58,58,0.06);border-radius:var(--radius-sm);padding:14px 20px;margin-bottom:24px;font-size:0.85rem;color:var(--text-light);">
+            <i class="bi bi-info-circle me-2" style="color:var(--primary);"></i>
+            A confirmation will be sent to your email shortly. Our team will process your order within 24–48 hours.
+        </div>
+
+        <div class="d-flex gap-3 justify-content-center flex-wrap">
+            <a href="#/shop"><button class="btn-primary-te">Continue Shopping</button></a>
+            <a href="#/account"><button class="btn-secondary-te">View My Orders</button></a>
+        </div>
+    </div>
+</div>
